@@ -6,12 +6,14 @@ Nsubjects <- max(df$subject)
 Narms     <- max(df$ch_card)
 Ndata     <- nrow(df)
 
+cfg <- read_rds(file.path(artifacts_dir, "cfg.rds"))
+
 stan_data <- list(
   Ndata                = Ndata,
   Nsubjects            = Nsubjects,
   Narms                = Narms,
-  Nraffle              = 2,
-  Ndims                = 1,
+  Nraffle              = cfg$Nraffle,
+  Ndims                = cfg$Ndims,
   subject_trial        = df$subject,
   ch_card              = df$ch_card,
   ch_key               = df$ch_key,
