@@ -31,16 +31,11 @@ subject_vars <- c(paste0("alpha_sbj[", 1:Nsubjects, "]"),
 
 df_diag <- fit$draws(variables = group_vars, format = "df")
 
-pdf(file.path(output_dir, "Diagnostics.pdf"), width = 14, height = 10)
+pdf(file.path(output_dir, "Diagnostics.pdf"), width = 14, height = 12)
 
-bayesplot::mcmc_trace(df_diag, facet_args = list(scales = "free_y"))
-title("Trace Plots (group-level parameters)", line = 0)
-
-bayesplot::mcmc_rank_overlay(df_diag)
-title("Rank Plots (group-level parameters)", line = 0)
-
-bayesplot::mcmc_pairs(df_diag)
-title("Pairs Plot (group-level parameters)", line = 0)
+print(bayesplot::mcmc_trace(df_diag, facet_args = list(scales = "free_y")))
+print(bayesplot::mcmc_rank_overlay(df_diag))
+print(bayesplot::mcmc_pairs(df_diag))
 
 subject_summary <- fit$summary(
   variables = subject_vars,
