@@ -5,7 +5,7 @@ Narms     <- 4      # Four-arm bandit, consistent with alpha_beta.stan
 Ntrials   <- 200
 Nblocks   <- 1      # Single block for simplicity
 Nraffle   <- 2      # Raffle design: 2 cards offered per trial
-Ndims     <- 1      # One-dimensional value space
+Ndims     <- 2      # Two-dimensional value space (required by alpha_beta.stan)
 
 expvalues <- matrix(rep(0.5, Narms * Ntrials), nrow = Narms)
 cfg <- list(
