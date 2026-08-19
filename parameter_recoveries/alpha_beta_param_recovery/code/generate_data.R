@@ -1,6 +1,6 @@
 #### SIMULATE BEHAVIORAL DATA ####
 
-Nsubjects <- 100     # Full run: match project sample size (N=35 from git history)
+Nsubjects <- 100     # Full run: 100 subjects for robust parameter recovery
 Narms     <- 4      # Four-arm bandit, consistent with alpha_beta.stan
 Ntrials   <- 200
 Nblocks   <- 1      # Single block for simplicity
