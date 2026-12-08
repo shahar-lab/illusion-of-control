@@ -235,3 +235,92 @@ same pattern — narrower `beta_per` priors leave less true between-subject sign
 recover. `alpha_per` improved too (0.321, its best result yet) but remains the weakest
 parameter in every run regardless of arm count or `beta_per`'s prior width, still pointing
 to some genuine identifiability difficulty specific to `alpha_per` in this model.
+
+## Refactor to the numbered pipeline and highbeta population (2026-11-02, branch `recovery/rl_per_high_beta`)
+
+### Where the earlier runs are
+All runs above were made with the old unnumbered scripts (`generate_data.R`, `fit_stan.R`, ...), which wrote
+straight into `artifacts/` and `output/`. Those scripts are in git history (last at commit `fe700b1` on main).
+Only the last run's files survived on disk; they were moved, not deleted, to `artifacts/legacy_n100_8arms/` and
+`output/legacy_n100_8arms/` (100 subjects, 8 arms, 200 trials, beta_per sigma 1.2).
+
+### New pipeline
+`main.R` now holds all run settings and sources `code/01_*.R` ... `code/09_*.R`, the same scripts as
+`classic_qval_and_perseveration_p50_param_recovery`. They are driven by the `population_params` table in
+`main.R`. Each run writes to `artifacts/<run_name>/` and `output/<run_name>/`, with fixed seeds
+(1001 / 2002 / 3003 / 4004, the same as classic_qval, so alpha_rl and beta_rl equal classic_qval's alpha and beta).
+New outputs: bias, OLS slope, 90% coverage, SD ratio, pairwise trade-offs (`08_tradeoffs.csv`), and an error figure:
+alpha_rl error vs true beta_rl and alpha_per error vs |true beta_per|. Word report and multi-page PDF from 09.
+
+### Design changes
+- Population: alpha_rl = plogis(N(0, 1.5)), beta_rl = exp(N(1, 0.5)), alpha_per = plogis(N(0, 1.5)), beta_per = N(0, 1.5).
+- Environment: 3 arms, 150 trials, p(win) = 0.5 for every arm (the same as classic_qval p50).
+- Stan priors aligned with qval_and_decay_eval: `mu_beta_rl` N(0, 1.5) -> N(0, 3) and all four `sigma_*` half-N(0, 2) -> half-N(0, 3).
+
+### sanity_n20_highbeta (20 subjects, 4 x 500 + 500)
+0 divergences, group Rhat <= 1.014 (4 of 8 above 1.01, expected at 500 + 500), group ESS_bulk >= 267. r: alpha_rl 0.97,
+beta_rl 0.83, alpha_per 0.55, beta_per 0.73. beta_per is compressed (slope 0.38) and biased (+0.71); beta_per_pop 0.70
+(true 0, covered by a wide interval). Expected for the frozen trace: E only moves toward 1, so all arms end up with
+similar E and the arm differences beta_per acts on shrink.
+
+### n200_highbeta (200 subjects, 4 x 2000 + 3000)
+Runtime 648 min (run in parallel with two other n200 fits on 14 cores). 0 divergences, 0 treedepth hits, group Rhat
+<= 1.004, group ESS_bulk >= 1330.
+
+| param | r | slope | bias | 90% coverage |
+|---|---|---|---|---|
+| alpha_rl  | 0.92 | 0.87 | 0.01 | 0.89 |
+| beta_rl   | 0.91 | 0.82 | -0.17 | 0.90 |
+| alpha_per | 0.23 | 0.10 | -0.01 | 0.97 |
+| beta_per  | 0.71 | 0.54 | -0.08 | 0.93 |
+
+Population: all four true values inside the 90% intervals (beta_per_pop -0.00, true 0; alpha_per_pop 0.48 with a wide
+interval 0.33-0.66). Trade-offs: alpha_rl / beta_rl error cor -0.51; the rest |cor| <= 0.19.
+
+Recovery by bin (r, 90% coverage):
+
+| abs(beta_per) | n | alpha_per r | alpha_per cov | beta_per r | beta_per cov |
+|---|---|---|---|---|---|
+| <= 0.5  | 64 | -0.03 | 0.95 | 0.32 | 0.98 |
+| 0.5-1   | 42 | 0.05  | 0.95 | 0.49 | 1.00 |
+| 1-2     | 53 | 0.20  | 0.98 | 0.77 | 0.94 |
+| > 2     | 41 | 0.66  | 1.00 | 0.83 | 0.76 |
+
+alpha_rl r >= 0.91 in every beta_rl bin, so the highbeta population fixes alpha_rl here as well (old runs 0.44-0.62).
+alpha_per stays unrecoverable except for the strongest perseverators: its high coverage is the prior coming back, not
+information. beta_per is shrunk toward 0 (slope 0.54) and under-covered for abs(beta_per) > 2. Both follow from the frozen
+trace: unchosen arms never decay, so E differences between arms stay small. Compare `qval_and_decay_eval`, where the
+same population gives alpha_per r 0.59 and beta_per r 0.93. Bin numbers come from a scratchpad script (not in repo).
+
+### n200_betaper_sd2 (200 subjects, 4 x 2000 + 3000)
+Same as n200_highbeta except beta_per = N(0, 2) (was N(0, 1.5)); branch `recovery/eval_betaper_sd2_t400`.
+
+Runtime 110 min end-to-end (fit 107.9 min; new desktop, Intel Core Ultra 7 270K, in parallel with the eval_only and
+qval_and_decay_eval fits). 0 divergences, 0 treedepth hits, group Rhat <= 1.006, group ESS_bulk >= 1026. All four
+population values inside the 90% intervals (alpha_rl_pop 0.52, true 0.5; beta_rl_pop 2.66, true 2.72; alpha_per_pop
+0.50, true 0.5, interval 0.36-0.65; beta_per_pop 0.06, true 0).
+
+| param | r (n200_highbeta) | r | slope | bias | 90% coverage |
+|---|---|---|---|---|---|
+| alpha_rl  | 0.92 | 0.91 | 0.84 | 0.01 | 0.92 |
+| beta_rl   | 0.91 | 0.90 | 0.75 | -0.16 | 0.91 |
+| alpha_per | 0.23 | 0.31 | 0.20 | 0.01 | 0.98 |
+| beta_per  | 0.71 | 0.78 | 0.66 | -0.05 | 0.95 |
+
+Trade-offs: alpha_rl / beta_rl error cor -0.44; the rest |cor| <= 0.19.
+
+alpha_per by push size abs(beta_per * alpha_per):
+
+| push | <= 0.25 | 0.25-0.5 | 0.5-1 | 1-2 | > 2 |
+|---|---|---|---|---|---|
+| r (n) | 0.04 (70) | 0.21 (32) | 0.31 (48) | 0.31 (29) | -0.21 (21) |
+| coverage | 0.99 | 0.97 | 1.00 | 0.93 | 1.00 |
+
+By abs(beta_per): alpha_per r -0.23 below 0.5, -0.03 for 0.5-1, 0.36 for 1-2, 0.71 above 2. alpha_rl r by beta_rl:
+0.88 (n 4) for <= 1, 0.86 (50) for 1-2, 0.94 (102) for 2-4, 0.97 (44) above 4 (coverage 0.84 there).
+
+The wider beta_per population helps beta_per (0.71 -> 0.78) and alpha_per a little (0.23 -> 0.31), and leaves the RL
+side unchanged. alpha_per is still unrecoverable at every nominal push size: r stays <= 0.31 with coverage near 1,
+i.e. the prior coming back. The nominal push beta_per * alpha_per overstates the real one here, because the frozen trace
+keeps arm differences in E small; only abs(beta_per) > 2 gives alpha_per r 0.71, as in n200_highbeta (0.66).
+Bin numbers come from a scratchpad script (not in repo).
