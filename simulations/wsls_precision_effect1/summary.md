@@ -55,6 +55,7 @@ On the machine with the cores, from the repo root: `Rscript simulations/wsls_pre
 - `code/04_summarise_hdi.R` → `output/04_hdi_by_n.csv`: per N, the mean, SD and range of the width;
   the proportion of fits at or below 0.20; bias; coverage; and diagnostics.
 - `code/05_plot_hdi_by_n.R` → `output/05_hdi_by_n.pdf` / `.png`
+- `code/06_plot_width_curve.R` → `output/06_hdi_width_curve.pdf` / `.png`: every fit's width, the mean per N, and a 1/√N curve fitted to the means, marking the N at which it reaches 0.20
 
 ## Findings
 Run on 11 December 2026, 09:09–19:26 (about 10 h 20 min), 100 fits, each with 4,000 draws.
@@ -67,6 +68,6 @@ Run on 11 December 2026, 09:09–19:26 (about 10 h 20 min), 100 fits, each with 
 | 500 | 0.15 (0.13–0.16) | 20/20 | 0.004 | 0.95 |
 | 1000 | 0.10 (0.10–0.11) | 20/20 | 0.004 | 1.00 |
 
-- The target width of 0.20 is reached between N = 200 and N = 500. A 1/√N curve fitted to the five mean widths reaches 0.20 at about N = 275 (`output/hdi_width_by_n_all_fits.png`, drawn outside `main.R`).
+- The target width of 0.20 is reached between N = 200 and N = 500. A 1/√N curve fitted to the five mean widths reaches 0.20 at about N = 275 (`output/06_hdi_width_curve.png`).
 - Diagnostics: 0 divergences, no reruns at adapt_delta 0.95, no R-hat above the maximum, lowest bulk ESS 1,246. 22 fits (19 of 20 at N = 1000) hit the maximum tree depth on some transitions (up to 68%), which slowed sampling without affecting R-hat or ESS.
 - These widths assume an SD of the reward effect of 0.75, below the pilot estimate (1.73, or about 1.2 without two reversed participants; see `analysis/wsls_pilot_sd/`). A larger SD would raise the required N.
