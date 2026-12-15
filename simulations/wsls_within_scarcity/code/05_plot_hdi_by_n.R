@@ -11,9 +11,9 @@ effect_labels <- c(p50          = "Reward effect, p = .5 (target)",
                    p20          = "Reward effect, p = .2",
                    p80          = "Reward effect, p = .8",
                    average      = "Reward effect, average of the 3",
-                   change_20_50 = "Change, .2 − .5",
-                   change_80_50 = "Change, .8 − .5",
-                   change_80_20 = "Change, .8 − .2")
+                   change_20_50 = "Change, .2 - .5",
+                   change_80_50 = "Change, .8 - .5",
+                   change_80_20 = "Change, .8 - .2")
 effect_colours <- c("#000000", "#E69F00", "#009E73", "#999999",   # Okabe-Ito, grey for the average
                     "#E69F00", "#009E73", "#CC79A7")
 effect_lines   <- c("solid", "solid", "solid", "solid", "dashed", "dashed", "dashed")
@@ -37,7 +37,8 @@ p <- ggplot(df_plot, aes(x = n_participants, y = width_mean,
        colour = NULL, linetype = NULL) +
   guides(colour = guide_legend(ncol = 2)) +
   theme_minimal(base_size = 13) +
-  theme(panel.grid.minor = element_blank(), legend.position = "bottom")
+  theme(panel.grid.minor = element_blank(), legend.position = "bottom",
+        legend.key.width = unit(1.5, "cm"))
 
 plot_name <- "05_hdi_by_n"
 ggsave(file.path(output_dir, paste0(plot_name, ".pdf")), plot = p,
