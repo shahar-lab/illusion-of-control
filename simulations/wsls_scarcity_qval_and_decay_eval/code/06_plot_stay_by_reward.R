@@ -11,7 +11,7 @@ df_plot <- wsls_by_agent |>
   mutate(previous = factor(previous, levels = c("p_stay_lose", "p_stay_win"),
                            labels = c("after loss", "after win")),
          p_win    = factor(p_win, levels = p_win_levels))
-# df_plot: ? x 4 (up to 3 levels x 200 agents x 2 sides)
+# df_plot: 1200 x 4 (3 levels x 200 agents x 2 sides)
 
 df_mean <- df_plot |>
   group_by(p_win, previous) |>

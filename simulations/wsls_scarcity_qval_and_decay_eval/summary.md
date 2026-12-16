@@ -46,4 +46,22 @@ parameters, not only alpha and beta, because the winning model has four.
 
 ## 4. Findings
 
-[Left empty until the researcher has read the outputs.]
+Run of 16 December 2026 on the cloud container (R 4.x from Ubuntu, about 3 minutes, no seed). Run by Claude at
+the researcher's request; the researcher has not yet reviewed these.
+
+- Observed reward rates 0.196 / 0.500 / 0.798. No agent lacked wins or losses at any level (`n_na` = 0).
+- Mean WSLS effect (95% CI of the mean), `output/04_wsls_by_scarcity.csv`:
+
+| p(win) | P(stay given win) | P(stay given loss) | WSLS |
+|---|---|---|---|
+| 0.2 | 0.634 | 0.376 | 0.258 (0.231 to 0.286) |
+| 0.5 | 0.596 | 0.370 | 0.226 (0.201 to 0.251) |
+| 0.8 | 0.538 | 0.327 | 0.211 (0.187 to 0.235) |
+
+- Within agent (paired, computed outside the pipeline): WSLS at 0.2 minus 0.8 = 0.048 (95% CI 0.031 to 0.064);
+  0.2 minus 0.5 = 0.032 (0.017 to 0.047); 0.5 minus 0.8 = 0.015 (0.001 to 0.030). Agents' WSLS correlates
+  r = 0.80 to 0.84 across levels.
+- Reading: the same parameters give a slightly larger WSLS when rewards are scarce. The shift is small next to the
+  spread between agents (SD about 0.18). Both P(stay) values fall as p(win) rises (figure 06), and P(stay | win)
+  falls more. WSLS rises with alpha_rl and beta_rl at every level (figure 07 A, B). The scarcity gap is widest for
+  negative beta_per (D).

@@ -7,7 +7,7 @@ wsls_by_agent <- read_rds(file.path(artifacts_dir, "wsls_by_agent.rds"))
 df_plot <- wsls_by_agent |>
   filter(!is.na(wsls_effect)) |>
   mutate(p_win = factor(p_win, levels = p_win_levels))
-# df_plot: ? x 11 (600 minus agents with no wins or no losses at a level)
+# df_plot: 600 x 11 (3 levels x 200 agents; no agent lacked wins or losses in the 16 Dec run)
 
 # Condition mean with the 95% CI of the mean (t-based)
 df_mean <- df_plot |>
