@@ -16,9 +16,13 @@ environment <- lapply(p_win_levels, function(p_win) {
 })
 names(environment) <- as.character(p_win_levels)
 
+# The null condition is a second, independent run of the baseline machine
+environment[[null_condition]] <- environment[[baseline_condition]]
+# environment: list of 4 conditions (0.2, 0.5, 0.8, 0.5_repeat)
+
 stopifnot(all(vapply(environment, \(e) all(dim(e$expvalues) == c(Narms, Ntrials)), logical(1))))
 
 write_rds(environment, file.path(artifacts_dir, "environment.rds"))
 
 cat("Environment: p(win) =", paste(p_win_levels, collapse = ", "),
-    "on all", Narms, "arms,", Ntrials, "trials\n")
+    "on all", Narms, "arms,", Ntrials, "trials, plus", null_condition, "\n")

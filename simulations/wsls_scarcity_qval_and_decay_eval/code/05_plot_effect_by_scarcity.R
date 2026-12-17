@@ -5,9 +5,9 @@
 wsls_by_agent <- read_rds(file.path(artifacts_dir, "wsls_by_agent.rds"))
 
 df_plot <- wsls_by_agent |>
-  filter(!is.na(wsls_effect)) |>
+  filter(condition != null_condition, !is.na(wsls_effect)) |>
   mutate(p_win = factor(p_win, levels = p_win_levels))
-# df_plot: 600 x 11 (3 levels x 200 agents; no agent lacked wins or losses in the 16 Dec run)
+# df_plot: ? x 12 (up to 3 levels x 1000 agents; agents with no wins or no losses dropped)
 
 # Condition mean with the 95% CI of the mean (t-based)
 df_mean <- df_plot |>
@@ -22,8 +22,8 @@ df_mean <- df_plot |>
 
 p <- ggplot(df_plot, aes(x = p_win, y = wsls_effect)) +
   geom_hline(yintercept = 0, linetype = "dashed", colour = "grey60", linewidth = 0.6) +
-  geom_line(aes(group = subject), colour = "grey70", alpha = 0.35, linewidth = 0.3) +
-  geom_point(colour = "grey50", alpha = 0.4, size = 1.2) +
+  geom_line(aes(group = subject), colour = "grey70", alpha = 0.08, linewidth = 0.3) +
+  geom_point(colour = "grey50", alpha = 0.15, size = 1) +
   geom_errorbar(data = df_mean, aes(x = p_win, ymin = lower, ymax = upper, colour = p_win),
                 inherit.aes = FALSE, width = 0.12, linewidth = 1) +
   geom_point(data = df_mean, aes(x = p_win, y = mean, colour = p_win),

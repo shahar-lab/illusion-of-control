@@ -5,13 +5,14 @@
 wsls_by_agent <- read_rds(file.path(artifacts_dir, "wsls_by_agent.rds"))
 
 df_plot <- wsls_by_agent |>
+  filter(condition != null_condition) |>
   select(p_win, subject, p_stay_win, p_stay_lose) |>
   pivot_longer(c(p_stay_win, p_stay_lose), names_to = "previous", values_to = "p_stay") |>
   filter(!is.na(p_stay)) |>
   mutate(previous = factor(previous, levels = c("p_stay_lose", "p_stay_win"),
                            labels = c("after loss", "after win")),
          p_win    = factor(p_win, levels = p_win_levels))
-# df_plot: 1200 x 4 (3 levels x 200 agents x 2 sides)
+# df_plot: ? x 4 (up to 3 levels x 1000 agents x 2 sides)
 
 df_mean <- df_plot |>
   group_by(p_win, previous) |>
@@ -29,7 +30,7 @@ dodge <- position_dodge(width = 0.5)
 
 p <- ggplot(df_plot, aes(x = previous, y = p_stay, colour = p_win)) +
   geom_point(position = position_jitterdodge(jitter.width = 0.12, dodge.width = 0.5),
-             alpha = 0.2, size = 1) +
+             alpha = 0.08, size = 0.8) +
   geom_errorbar(data = df_mean, aes(x = previous, ymin = lower, ymax = upper, colour = p_win),
                 inherit.aes = FALSE, position = dodge, width = 0.15, linewidth = 1) +
   geom_point(data = df_mean, aes(x = previous, y = mean, colour = p_win),
