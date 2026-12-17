@@ -43,8 +43,8 @@ reward probability changes? Scarcity levels p(win) = 0.2, 0.5 (the current task 
    `output/08_scarcity_effect.csv` (mean, 95% CI of the mean, SD, share of agents above zero).
 9. `09_plot_deviation_dots.R`: dot histogram of every agent's deviation, one panel per measure, one
    row per comparison, mean +- 95% CI under each row.
-10. `10_plot_deviation_mean.R`: mean deviation +- 95% CI at 0.2, 0.5 (the null repeat) and 0.8, one
-    line per measure.
+10. `10_plot_deviation_mean.R`: mean deviation in the WSLS effect +- 95% CI at 0.2, 0.5 (the null
+    repeat) and 0.8. WSLS only since 17 Dec 2026 (the stay sides are in 08 and 09).
 11. `11_plot_deviation_by_parameters.R`: deviation against each true parameter (rows: measures,
     columns: parameters; beta_rl on its log scale), coloured by comparison, loess curves.
 
