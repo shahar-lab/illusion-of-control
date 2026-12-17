@@ -69,4 +69,37 @@ GitHub source, v3.3.1. On the laptop install it from CRAN.
 
 ## 4. Findings
 
-[Being rewritten from the 1000-agent run.]
+Run of 17 December 2026 on the cloud container (1000 agents, about 20 minutes, no seed). Run by Claude at
+the researcher's request; the researcher has not yet reviewed these. (The 200-agent run of 16 December is in
+git history; its numbers agree within noise.)
+
+- Observed reward rates 0.198 / 0.499 / 0.501 (repeat) / 0.800. No agent lacked wins or losses (`n_na` = 0).
+- Mean per level, `output/04_wsls_by_scarcity.csv`:
+
+| p(win) | P(stay given win) | P(stay given loss) | WSLS (95% CI) |
+|---|---|---|---|
+| 0.2 | 0.633 | 0.385 | 0.248 (0.236 to 0.261) |
+| 0.5 | 0.598 | 0.372 | 0.226 (0.215 to 0.237) |
+| 0.5 repeat | 0.598 | 0.376 | 0.222 (0.210 to 0.233) |
+| 0.8 | 0.537 | 0.331 | 0.206 (0.195 to 0.217) |
+
+- Scarcity effect: mean deviation from the agent's own 0.5 (95% CI), `output/08_scarcity_effect.csv`:
+
+| comparison | WSLS | P(stay given win) | P(stay given loss) |
+|---|---|---|---|
+| 0.2 - 0.5 | +0.022 (0.016 to 0.029) | +0.035 (0.029 to 0.042) | +0.013 (0.009 to 0.017) |
+| 0.5 again - 0.5 (null) | -0.004 (-0.010 to 0.002) | +0.000 (-0.005 to 0.005) | +0.004 (0.000 to 0.009) |
+| 0.8 - 0.5 | -0.020 (-0.027 to -0.013) | -0.061 (-0.067 to -0.055) | -0.041 (-0.047 to -0.035) |
+
+- Reading:
+  - Scarcity does change the WSLS effect of agents with fixed parameters, in one direction: scarcer rewards,
+    larger WSLS. The null repeat sits on zero, so the shift is not chance. It is small, about 0.02 per step,
+    or 10% of the mean WSLS of 0.226.
+  - Both stay probabilities fall as rewards get richer; P(stay | win) falls faster, which is what
+    shrinks WSLS at 0.8. At 0.2, P(stay | win) rises more than P(stay | loss).
+  - Per agent, the deviations are mostly noise: their SD is 0.110 (0.2) and 0.115 (0.8) against 0.095 for the
+    null repeat. Only 56% of agents have a larger WSLS at 0.2 than at 0.5 (50% under the null).
+    With 150 trials, one agent's WSLS cannot show the scarcity shift; the group mean can.
+  - Figure 11: the shift is roughly the same across alpha_rl, beta_rl and alpha_per. It is largest in
+    P(stay | win) at 0.8 for agents with beta_per near or below 0, and vanishes for strong perseverators
+    (beta_per above about 2).

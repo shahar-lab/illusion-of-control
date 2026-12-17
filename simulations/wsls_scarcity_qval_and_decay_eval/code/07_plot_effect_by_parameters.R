@@ -7,7 +7,7 @@ wsls_by_agent <- read_rds(file.path(artifacts_dir, "wsls_by_agent.rds"))
 df_plot <- wsls_by_agent |>
   filter(condition != null_condition, !is.na(wsls_effect)) |>
   mutate(p_win = factor(p_win, levels = p_win_levels))
-# df_plot: ? x 12 (up to 3 levels x 1000 agents)
+# df_plot: 3000 x 12 (3 levels x 1000 agents; none dropped in the 17 Dec run)
 
 # ASSUMED[researcher chose "effect vs alpha, beta"; the winning model has four parameters]:
 # one panel per parameter, alpha_rl and beta_rl first, then alpha_per and beta_per.

@@ -6,7 +6,7 @@ scarcity_effect <- read_rds(file.path(artifacts_dir, "scarcity_effect.rds"))
 
 df_plot <- scarcity_effect |>
   filter(!is.na(deviation))
-# df_plot: ? x 12 (up to 9000 rows)
+# df_plot: 9000 x 12 (no NA deviations in the 17 Dec run)
 
 df_mean <- df_plot |>
   group_by(comparison, measure) |>
@@ -36,9 +36,10 @@ p <- ggplot(df_plot, aes(x = deviation, y = comparison, fill = comparison, colou
   facet_wrap(~ measure, nrow = 1) +
   scale_fill_manual(values = comparison_colours, guide = "none") +
   scale_colour_manual(values = comparison_colours, guide = "none") +
+  scale_x_continuous(breaks = seq(-0.5, 0.5, by = 0.25)) +
   coord_cartesian(xlim = full_range) +
   theme_minimal(base_size = 13) +
-  theme(panel.grid.minor = element_blank()) +
+  theme(panel.grid.minor = element_blank(), panel.spacing = unit(2, "lines")) +
   labs(x = "Deviation from the agent's own value at p(win) = 0.5", y = NULL)
 
 plot_name <- "09_deviation_dots"

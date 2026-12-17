@@ -13,7 +13,7 @@ df_plot <- scarcity_effect |>
   mutate(beta_rl = log(beta_rl)) |>
   pivot_longer(all_of(names(param_labels)), names_to = "param", values_to = "true_value") |>
   mutate(param = factor(param_labels[param], levels = param_labels))
-# df_plot: ? x 10 (up to 9000 rows x 4 parameters = 36000)
+# df_plot: 36000 x 10 (9000 rows x 4 parameters)
 
 # ASSUMED[layout]: rows = measures, columns = parameters; the null repeat in grey as reference
 p <- ggplot(df_plot, aes(x = true_value, y = deviation, colour = comparison)) +
